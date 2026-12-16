@@ -25,3 +25,28 @@ jobs:
       - run: go vet ./...
       - run: go build ./...
       - run: go test -race ./...
+
+  # Latest Windows build of main, downloadable from the run's "Artifacts" section.
+  snapshot:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build Windows binary
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: |
+          go build -trimpath \
+            -ldflags "-s -w -X github.com/leoomi/git-mori/internal/cli.Version=main-${GITHUB_SHA::7}" \
+            -o dist/git-mori.exe ./cmd/git-mori
+      - uses: actions/upload-artifact@v4
+        with:
+          name: git-mori-windows-amd64
+          path: dist/git-mori.exe
+          retention-days: 30
