@@ -326,7 +326,7 @@ Library rules:
 9. [x] `status`, `ls`, `worktrees`
 10. [x] `rm`, `prune` with safety checks
 11. [x] `doctor`, `exec`, `fetch`
-12. [ ] Shell completions (incl. PowerShell), README
+12. [x] Shell completions (incl. PowerShell), README
 13. [ ] (later) Bubble Tea TUI on top of `mori/`
 
 ## Settled details

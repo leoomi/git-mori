@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -364,4 +365,28 @@ func splitLines(s string) []string {
 		return nil
 	}
 	return strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
+}
+
+// Branches returns local branch names plus remote branch names of remote
+// (prefix stripped), sorted and de-duplicated.
+func (r *Runner) Branches(ctx context.Context, gitDir, remote string) ([]string, error) {
+	out, err := r.Run(ctx, gitDir, "for-each-ref", "--format=%(refname)", "refs/heads/", "refs/remotes/"+remote+"/")
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	var list []string
+	for _, ref := range splitLines(out) {
+		name, ok := strings.CutPrefix(ref, "refs/heads/")
+		if !ok {
+			name, _ = strings.CutPrefix(ref, "refs/remotes/"+remote+"/")
+		}
+		if name == "" || name == "HEAD" || seen[name] {
+			continue
+		}
+		seen[name] = true
+		list = append(list, name)
+	}
+	sort.Strings(list)
+	return list, nil
 }

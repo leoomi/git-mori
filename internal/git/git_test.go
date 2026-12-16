@@ -251,3 +251,15 @@ func samePath(t *testing.T, a, b string) bool {
 	rb, err2 := filepath.EvalSymlinks(b)
 	return err1 == nil && err2 == nil && ra == rb
 }
+
+func TestBranches(t *testing.T) {
+	r, _, bare := setup(t)
+	got, err := r.Branches(context.Background(), bare, "origin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"develop", "feature/a", "feature/b"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("Branches = %v, want %v", got, want)
+	}
+}

@@ -19,11 +19,13 @@ var Version = "dev"
 
 type app struct {
 	projectFlag string
+	rawArgs     []string // command-line arguments as given (for completion)
 }
 
 // NewRootCommand builds the command tree.
-func NewRootCommand() *cobra.Command {
-	a := &app{}
+func NewRootCommand() *cobra.Command { return newRoot(&app{}) }
+
+func newRoot(a *app) *cobra.Command {
 	root := &cobra.Command{
 		Use:   "git-mori",
 		Short: "Manage git worktrees across multiple repositories",
@@ -59,6 +61,7 @@ Run it as "git-mori" or, when it is on PATH, as "git mori".`,
 		a.newExecCommand(),
 		a.newDoctorCommand(),
 	)
+	a.registerCompletions(root)
 	return root
 }
 
@@ -87,7 +90,7 @@ var errReported = errors.New("failed (details above)")
 
 // Execute runs the CLI and returns the process exit code.
 func Execute(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	root := NewRootCommand()
+	root := newRoot(&app{rawArgs: args})
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)

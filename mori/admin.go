@@ -312,3 +312,12 @@ func (p *Project) RuntimeInfos() ([]RuntimeInfo, error) {
 	}
 	return out, nil
 }
+
+// Branches lists the branch names known in a repo's clone: local branches
+// and remote branches (without the remote prefix), sorted and de-duplicated.
+func (p *Project) Branches(ctx context.Context, repo string) ([]string, error) {
+	if _, ok := p.cfg.Repos[repo]; !ok {
+		return nil, fmt.Errorf("repo %q: %w", repo, ErrNotFound)
+	}
+	return p.git.Branches(ctx, p.bareDir(repo), p.Remote())
+}
