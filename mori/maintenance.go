@@ -354,7 +354,7 @@ func (p *Project) doctorWorktrees(ctx context.Context, repo string,
 		case wt.Prunable:
 			stale = append(stale, wt.Path)
 		case wt.Branch != "" && !samePlace(wt.Path, worktreePath(p.root, repo, wt.Branch)):
-			if within(dir, wt.Path) {
+			if samePlace(filepath.Dir(wt.Path), dir) {
 				want, _ := names.DecodeBranch(filepath.Base(wt.Path))
 				add(Finding{Severity: SeverityWarning, Subject: subject,
 					Message: fmt.Sprintf("worktree for %q has %q checked out; every workspace using it sees that branch (switch it back)", want, wt.Branch)})
@@ -412,10 +412,4 @@ func (p *Project) inspectLinks(plan LinkPlan, typ LinkType) []string {
 		}
 	}
 	return issues
-}
-
-// within reports whether path is inside dir.
-func within(dir, path string) bool {
-	rel, err := filepath.Rel(dir, path)
-	return err == nil && rel != "." && !strings.HasPrefix(rel, "..")
 }

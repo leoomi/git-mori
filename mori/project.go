@@ -76,6 +76,11 @@ func Open(root string) (*Project, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Use the canonical path (no symlinks, no Windows 8.3 short names), the
+	// same form git prints, so paths from git compare equal to ours.
+	if real, err := filepath.EvalSymlinks(abs); err == nil {
+		abs = real
+	}
 	cfg, err := config.LoadProject(filepath.Join(abs, config.ProjectFile))
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
