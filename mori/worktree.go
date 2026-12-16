@@ -103,6 +103,10 @@ func (p *Project) EnsureWorktree(ctx context.Context, repo, branch, startBranch 
 			continue
 		}
 		if samePlace(wt.Path, res.Path) {
+			// On case-insensitive file systems Feature/x and feature/x share a folder.
+			if wt.Branch != "" && names.CaseClash(wt.Branch, branch) {
+				return res, fmt.Errorf("repo %q: %q and %q: %w", repo, wt.Branch, branch, ErrBranchCaseClash)
+			}
 			if wt.Branch != branch {
 				return res, fmt.Errorf("%s: worktree is on %q, expected %q (switch it back or remove it)", res.Path, wt.Branch, branch)
 			}
