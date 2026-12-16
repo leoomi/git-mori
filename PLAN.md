@@ -325,7 +325,7 @@ Library rules:
 8. [x] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
 9. [x] `status`, `ls`, `worktrees`
 10. [x] `rm`, `prune` with safety checks
-11. [ ] `doctor`, `exec`, `fetch`
+11. [x] `doctor`, `exec`, `fetch`
 12. [ ] Shell completions (incl. PowerShell), README
 13. [ ] (later) Bubble Tea TUI on top of `mori/`
 
