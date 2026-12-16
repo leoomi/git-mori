@@ -226,13 +226,16 @@ Setup:
 - `git mori runtime add <name> <path>` / `ls` / `rm`. Refused while in use.
 
 Workspaces:
-- `git mori new <ws> [--parent P] [--runtime R] [--repo core=feature/X ...] [--exclude tools] [--no-fetch]`
+- `git mori new <ws> [--parent P] [--runtime R] [--repo core=feature/X ...] [--exclude tools] [--no-fetch] [--use]`
 - `git mori set <ws> <repo> <branch>`: override a repo's branch
 - `git mori unset <ws> <repo>`: go back to the inherited branch
-- `git mori exclude <ws> <repo>` / `include <ws> <repo>`
+- `git mori exclude <ws> <repo>` (drops the workspace's own branch for it) /
+  `include <ws> <repo> [branch]` (drops its own exclusion; if a parent excludes the
+  repo, the workspace gets its own branch: the one given, or `base_branch`)
 - `git mori runtime set <ws> <runtime|->` (`-` = inherit)
 - `git mori rm <ws>`. Refused if it has children. Reports orphaned worktrees.
-- `git mori use <ws>`: point `current` at it
+- `git mori use [ws]`: point `current` at it (no argument: print it)
+- Every change re-syncs the workspace and all its descendants.
 
 Worktrees / maintenance:
 - `git mori ls`: workspace tree with runtimes
@@ -316,7 +319,7 @@ Library rules:
 5. [x] Resolution + link planning (pure) + `Apply` + `relink`
 6. [x] `init`, `repo add/ls/rm`, `runtime add/ls/rm`
 7. [x] Worktree store: ensure with branch resolution, list, reference counting
-8. [ ] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
+8. [x] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
 9. [ ] `status`, `ls`, `worktrees`
 10. [ ] `rm`, `prune` with safety checks
 11. [ ] `doctor`, `exec`, `fetch`

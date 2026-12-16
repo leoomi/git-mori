@@ -43,6 +43,12 @@ Run it as "git-mori" or, when it is on PATH, as "git mori".`,
 		a.newInitCommand(),
 		a.newRepoCommand(),
 		a.newRuntimeCommand(),
+		a.newNewCommand(),
+		a.newUseCommand(),
+		a.newSetCommand(),
+		a.newUnsetCommand(),
+		a.newExcludeCommand(),
+		a.newIncludeCommand(),
 		a.newRelinkCommand(),
 	)
 	return root

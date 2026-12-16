@@ -205,6 +205,6 @@ func (a *app) newRuntimeCommand() *cobra.Command {
 		},
 	}
 
-	cmd.AddCommand(add, ls, rm)
+	cmd.AddCommand(add, ls, rm, a.newRuntimeSetCommand())
 	return cmd
 }
