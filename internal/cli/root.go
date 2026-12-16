@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -37,7 +38,7 @@ Run it as "git-mori" or, when it is on PATH, as "git mori".`,
 	root.PersistentFlags().StringVar(&a.projectFlag, "project", "",
 		"project root (default: $"+mori.EnvProject+", else search upward from the current directory)")
 
-	root.AddCommand(newVersionCommand())
+	root.AddCommand(newVersionCommand(), a.newRelinkCommand())
 	return root
 }
 
@@ -61,6 +62,9 @@ func newVersionCommand() *cobra.Command {
 	}
 }
 
+// errReported means the command already printed the details of its failure.
+var errReported = errors.New("failed (details above)")
+
 // Execute runs the CLI and returns the process exit code.
 func Execute(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	root := NewRootCommand()
@@ -68,7 +72,9 @@ func Execute(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	if err := root.ExecuteContext(ctx); err != nil {
-		fmt.Fprintln(stderr, "git-mori:", err)
+		if !errors.Is(err, errReported) {
+			fmt.Fprintln(stderr, "git-mori:", err)
+		}
 		return 1
 	}
 	return 0

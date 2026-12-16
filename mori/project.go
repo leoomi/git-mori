@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/leoomi/git-mori/internal/config"
 	"github.com/leoomi/git-mori/internal/names"
@@ -26,8 +27,9 @@ var (
 
 // Project is an opened git-mori project.
 type Project struct {
-	root string
-	cfg  *config.Project
+	root  string
+	cfg   *config.Project
+	links linkState
 }
 
 // Find searches start and its parent directories for mori.toml and opens
@@ -83,6 +85,14 @@ func Open(root string) (*Project, error) {
 		if err := names.Validate(names.Repo, name); err != nil {
 			probs = append(probs, err.Error())
 		}
+	}
+	lower := map[string]string{}
+	for name := range cfg.Repos {
+		if other, ok := lower[strings.ToLower(name)]; ok {
+			a, b := min(name, other), max(name, other)
+			probs = append(probs, fmt.Sprintf("repos %q and %q differ only in case", a, b))
+		}
+		lower[strings.ToLower(name)] = name
 	}
 	for name := range cfg.Runtimes {
 		if err := names.Validate(names.Runtime, name); err != nil {
