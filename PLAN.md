@@ -306,7 +306,7 @@ Library rules:
 1. [x] Module skeleton, cobra root, config + manifests, project discovery, CI matrix
 2. [x] `internal/names`: branch ↔ folder encoding, name validation
 3. [x] `internal/fsx`: symlink + junction, `IsLink`, safe remove, probe (tested on all OSes)
-4. [ ] `internal/git` wrapper + temp repo test helpers
+4. [x] `internal/git` wrapper + temp repo test helpers
 5. [ ] Resolution + link planning (pure) + `Apply` + `relink`
 6. [ ] `init`, `repo add/ls/rm`, `runtime add/ls/rm`
 7. [ ] Worktree store: ensure with branch resolution, list, reference counting
