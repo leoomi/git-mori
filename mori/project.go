@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/leoomi/git-mori/internal/config"
+	"github.com/leoomi/git-mori/internal/git"
 	"github.com/leoomi/git-mori/internal/names"
 )
 
@@ -30,6 +31,7 @@ type Project struct {
 	root  string
 	cfg   *config.Project
 	links linkState
+	git   *git.Runner
 }
 
 // Find searches start and its parent directories for mori.toml and opens
@@ -103,7 +105,7 @@ func Open(root string) (*Project, error) {
 		sort.Strings(probs)
 		return nil, &config.ValidationError{File: filepath.Join(abs, config.ProjectFile), Problems: probs}
 	}
-	return &Project{root: abs, cfg: cfg}, nil
+	return &Project{root: abs, cfg: cfg, git: &git.Runner{}}, nil
 }
 
 // Root returns the absolute project root directory.

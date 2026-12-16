@@ -215,9 +215,14 @@ On Linux/macOS there are only symlinks, and no privilege is needed.
 ## Commands
 
 Setup:
-- `git mori init [--base-branch develop]`. Also runs the link probe.
+- `git mori init [dir] --base-branch develop [--remote origin] [--link-mode auto]`.
+  `--base-branch` is required. Also runs the link probe.
 - `git mori repo add <name> <url>`: bare clone, fetch refspec, `core.longpaths`, fetch
-- `git mori repo ls` / `repo rm <name>`. Refused while any worktree of the repo exists.
+- `git mori repo ls` / `repo rm <name> [--force]`. Refused while a workspace manifest
+  names the repo (branch or exclude). Otherwise deletes its worktrees, the links to
+  them and the bare clone, but only if no worktree has uncommitted or unpushed work
+  (`--force` discards it). (Every workspace links every repo through the base-branch
+  fallback, so "refuse while any worktree exists" would make removal impossible.)
 - `git mori runtime add <name> <path>` / `ls` / `rm`. Refused while in use.
 
 Workspaces:
@@ -308,7 +313,7 @@ Library rules:
 3. [x] `internal/fsx`: symlink + junction, `IsLink`, safe remove, probe (tested on all OSes)
 4. [x] `internal/git` wrapper + temp repo test helpers
 5. [x] Resolution + link planning (pure) + `Apply` + `relink`
-6. [ ] `init`, `repo add/ls/rm`, `runtime add/ls/rm`
+6. [x] `init`, `repo add/ls/rm`, `runtime add/ls/rm`
 7. [ ] Worktree store: ensure with branch resolution, list, reference counting
 8. [ ] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
 9. [ ] `status`, `ls`, `worktrees`

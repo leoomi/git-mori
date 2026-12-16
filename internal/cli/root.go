@@ -38,7 +38,13 @@ Run it as "git-mori" or, when it is on PATH, as "git mori".`,
 	root.PersistentFlags().StringVar(&a.projectFlag, "project", "",
 		"project root (default: $"+mori.EnvProject+", else search upward from the current directory)")
 
-	root.AddCommand(newVersionCommand(), a.newRelinkCommand())
+	root.AddCommand(
+		newVersionCommand(),
+		a.newInitCommand(),
+		a.newRepoCommand(),
+		a.newRuntimeCommand(),
+		a.newRelinkCommand(),
+	)
 	return root
 }
 
