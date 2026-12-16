@@ -5,10 +5,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/leoomi/git-mori/internal/gittest"
 )
 
 func TestRelinkCommand(t *testing.T) {
-	root := t.TempDir()
+	gittest.Isolate(t)
+	root := filepath.Join(t.TempDir(), "proj")
+	remote := gittest.NewRemote(t, "main", "feature/a")
 	write := func(rel, content string) {
 		path := filepath.Join(root, filepath.FromSlash(rel))
 		os.MkdirAll(filepath.Dir(path), 0o755)
@@ -16,19 +20,22 @@ func TestRelinkCommand(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mori.toml", "[project]\nbase_branch='main'\n[repos.core]\nurl='u'\n")
+	if _, e, code := run(t, "init", root, "--base-branch", "main"); code != 0 {
+		t.Fatal(e)
+	}
+	if _, e, code := run(t, "--project", root, "repo", "add", "core", remote); code != 0 {
+		t.Fatal(e)
+	}
 	write("ws/a/.mori.toml", "[repos]\ncore='feature/a'\n")
-	write("ws/b/.mori.toml", "")
-	os.MkdirAll(filepath.Join(root, ".worktrees", "core", "feature+a"), 0o755)
+	write("ws/b/.mori.toml", "[repos]\ncore='feature/b'\n")
 
 	out, errOut, code := run(t, "--project", root, "relink", "a")
-	if code != 0 || !strings.Contains(out, "a (") || !strings.Contains(out, "1 created") {
+	if code != 0 || !strings.Contains(out, "1 created") || !strings.Contains(out, "tracking remote branch") {
 		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
 	}
 
-	// b's worktree (core on main) is missing: reported, not an error.
-	out, _, code = run(t, "--project", root, "relink", "--all")
-	if code != 0 || !strings.Contains(out, "missing") || !strings.Contains(out, "1 unchanged") {
+	out, _, code = run(t, "--project", root, "relink", "--all", "--fetch")
+	if code != 0 || !strings.Contains(out, "a (") || !strings.Contains(out, "new local branch from origin/main") {
 		t.Fatalf("code=%d out=%q", code, out)
 	}
 
@@ -38,7 +45,7 @@ func TestRelinkCommand(t *testing.T) {
 	}
 
 	// A real folder in the way: details printed once, non-zero exit.
-	os.RemoveAll(filepath.Join(root, "ws", "a", "core"))
+	os.Remove(filepath.Join(root, "ws", "a", "core"))
 	os.MkdirAll(filepath.Join(root, "ws", "a", "core"), 0o755)
 	out, errOut, code = run(t, "--project", root, "relink", "a")
 	if code == 0 || !strings.Contains(out, "failed") || strings.Contains(errOut, "real file") {

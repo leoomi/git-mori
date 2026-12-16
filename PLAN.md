@@ -64,9 +64,9 @@ demand. A child that sets a branch for an excluded repo includes it again.
 
 If `.worktrees/R/<B>` already exists → reuse it. Otherwise, after a fetch:
 
-1. `origin/B` exists → create local `B` tracking `origin/B` (the normal flow,
+1. Local `B` exists → check it out. (Checked first: `-b B` would fail if it exists.)
+2. `origin/B` exists → create local `B` tracking `origin/B` (the normal flow,
    since branches are usually created on the remote first).
-2. Local `B` exists → check it out.
 3. Otherwise create local `B` (not pushed) from a start point:
    a. the branch the **parent workspace** resolves to for `R`;
    b. else `base_branch`.
@@ -240,7 +240,8 @@ Worktrees / maintenance:
   which other workspaces share the worktree, dirty, ahead/behind
 - `git mori worktrees`: every worktree with its referencing workspaces, orphans marked
 - `git mori prune [--force]`: delete orphans (clean + pushed only, unless forced)
-- `git mori relink [ws|--all]`: make links match manifests (idempotent)
+- `git mori relink [ws|--all] [--fetch]`: create any missing worktrees, then make links
+  match manifests (idempotent). Defaults to the workspace you're in.
 - `git mori doctor [--fix]`: link mode, broken or wrong-type links, missing runtime
   paths, worktrees git-mori doesn't know about, `git worktree prune`/`repair`
 - `git mori exec <ws> -- <cmd>`: run in each worktree the workspace links to
@@ -314,7 +315,7 @@ Library rules:
 4. [x] `internal/git` wrapper + temp repo test helpers
 5. [x] Resolution + link planning (pure) + `Apply` + `relink`
 6. [x] `init`, `repo add/ls/rm`, `runtime add/ls/rm`
-7. [ ] Worktree store: ensure with branch resolution, list, reference counting
+7. [x] Worktree store: ensure with branch resolution, list, reference counting
 8. [ ] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
 9. [ ] `status`, `ls`, `worktrees`
 10. [ ] `rm`, `prune` with safety checks

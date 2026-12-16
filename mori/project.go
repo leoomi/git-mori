@@ -28,10 +28,11 @@ var (
 
 // Project is an opened git-mori project.
 type Project struct {
-	root  string
-	cfg   *config.Project
-	links linkState
-	git   *git.Runner
+	root    string
+	cfg     *config.Project
+	links   linkState
+	git     *git.Runner
+	version gitVersionState
 }
 
 // Find searches start and its parent directories for mori.toml and opens
