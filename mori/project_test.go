@@ -177,3 +177,14 @@ func TestWorkspaces(t *testing.T) {
 		t.Fatalf("want ErrNotFound, got %v", err)
 	}
 }
+
+func TestOpenRejectsBadNames(t *testing.T) {
+	root := t.TempDir()
+	cfg := "[project]\nbase_branch='main'\n[repos.runtime]\nurl='u'\n[runtimes.CON]\npath='p'\n"
+	os.WriteFile(filepath.Join(root, config.ProjectFile), []byte(cfg), 0o644)
+	_, err := Open(root)
+	var ve *config.ValidationError
+	if !errors.As(err, &ve) || len(ve.Problems) != 2 {
+		t.Fatalf("want 2 problems, got %v", err)
+	}
+}

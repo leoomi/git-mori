@@ -11,6 +11,7 @@ import (
 	"sort"
 
 	"github.com/leoomi/git-mori/internal/config"
+	"github.com/leoomi/git-mori/internal/names"
 )
 
 // EnvProject names the environment variable that overrides project discovery.
@@ -76,6 +77,21 @@ func Open(root string) (*Project, error) {
 			return nil, fmt.Errorf("%s: %w", abs, ErrProjectNotFound)
 		}
 		return nil, err
+	}
+	var probs []string
+	for name := range cfg.Repos {
+		if err := names.Validate(names.Repo, name); err != nil {
+			probs = append(probs, err.Error())
+		}
+	}
+	for name := range cfg.Runtimes {
+		if err := names.Validate(names.Runtime, name); err != nil {
+			probs = append(probs, err.Error())
+		}
+	}
+	if len(probs) > 0 {
+		sort.Strings(probs)
+		return nil, &config.ValidationError{File: filepath.Join(abs, config.ProjectFile), Problems: probs}
 	}
 	return &Project{root: abs, cfg: cfg}, nil
 }

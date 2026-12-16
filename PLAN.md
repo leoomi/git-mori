@@ -27,8 +27,10 @@ deploy anything.
 - **No build/deploy/hooks.** Runtimes are only paths to link to.
 - **Shared runtimes are allowed.** Managing that is up to the user. No warnings.
 - **No `branch_template`.** Branch names are always given explicitly.
-- **Workspace names:** `[A-Za-z0-9._-]+`, no slashes, not a Windows reserved
-  name (`CON`, `NUL`, `COM1`, …). Branch names can be anything git allows.
+- **Workspace, repo and runtime names:** `[A-Za-z0-9._-]+`, max 64 chars, no
+  leading or trailing `.`, not a Windows reserved name (`CON`, `nul.txt`,
+  `COM1`, …). Repos can't be called `runtime` (the workspace's runtime link
+  uses that name). Branch names can be anything git allows.
 - **Repos missing from every ancestor fall back to `base_branch`.** Every
   workspace sees every registered repo unless the repo is in `exclude`.
 - **`new` fetches by default.** `--no-fetch` skips it.
@@ -302,7 +304,7 @@ Library rules:
 ## Milestones (for /loop implementation)
 
 1. [x] Module skeleton, cobra root, config + manifests, project discovery, CI matrix
-2. [ ] `internal/names`: branch ↔ folder encoding, name validation
+2. [x] `internal/names`: branch ↔ folder encoding, name validation
 3. [ ] `internal/fsx`: symlink + junction, `IsLink`, safe remove, probe (tested on all OSes)
 4. [ ] `internal/git` wrapper + temp repo test helpers
 5. [ ] Resolution + link planning (pure) + `Apply` + `relink`
