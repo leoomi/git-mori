@@ -233,7 +233,8 @@ Workspaces:
   `include <ws> <repo> [branch]` (drops its own exclusion; if a parent excludes the
   repo, the workspace gets its own branch: the one given, or `base_branch`)
 - `git mori runtime set <ws> <runtime|->` (`-` = inherit)
-- `git mori rm <ws>`. Refused if it has children. Reports orphaned worktrees.
+- `git mori rm <ws>`. Refused if it has children. Removes links and manifest (files you
+  added to the folder are kept), unsets `current` if it pointed there, reports orphaned worktrees.
 - `git mori use [ws]`: point `current` at it (no argument: print it)
 - Every change re-syncs the workspace and all its descendants.
 
@@ -242,7 +243,9 @@ Worktrees / maintenance:
 - `git mori status [ws]`: repo × branch, where it came from (own / ancestor / base),
   which other workspaces share the worktree, dirty, ahead/behind
 - `git mori worktrees`: every worktree with its referencing workspaces, orphans marked
-- `git mori prune [--force]`: delete orphans (clean + pushed only, unless forced)
+- `git mori prune [--force] [--dry-run]`: delete orphans (clean + pushed only, unless
+  forced). Never deletes branches, base-branch worktrees or external worktrees; also
+  clears git's records of worktree folders deleted by hand.
 - `git mori relink [ws|--all] [--fetch]`: create any missing worktrees, then make links
   match manifests (idempotent). Defaults to the workspace you're in.
 - `git mori doctor [--fix]`: link mode, broken or wrong-type links, missing runtime
@@ -321,7 +324,7 @@ Library rules:
 7. [x] Worktree store: ensure with branch resolution, list, reference counting
 8. [x] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
 9. [x] `status`, `ls`, `worktrees`
-10. [ ] `rm`, `prune` with safety checks
+10. [x] `rm`, `prune` with safety checks
 11. [ ] `doctor`, `exec`, `fetch`
 12. [ ] Shell completions (incl. PowerShell), README
 13. [ ] (later) Bubble Tea TUI on top of `mori/`
