@@ -1,0 +1,5 @@
+/git-mori
+/git-mori.exe
+/dist/
+*.test
+*.out
