@@ -197,3 +197,36 @@ func TestUse(t *testing.T) {
 		t.Fatalf("use ghost: %v", err)
 	}
 }
+
+func TestBrokenWorkspaceDoesNotBlockOthers(t *testing.T) {
+	p, _ := gitProject(t)
+	ctx := context.Background()
+	writeManifest(t, p.Root(), Workspace{Name: "broken", Parent: "deleted-by-hand"})
+
+	if _, err := p.CreateWorkspace(ctx, WorkspaceSpec{Name: "ok", Repos: map[string]string{"core": "feature/PAY-1"}}, ChangeOptions{}); err != nil {
+		t.Fatalf("create next to a broken workspace: %v", err)
+	}
+	if _, err := p.SetBranch(ctx, "ok", "ui", "develop", ChangeOptions{}); err != nil {
+		t.Fatalf("change next to a broken workspace: %v", err)
+	}
+	if _, err := p.Status(ctx, "ok"); err != nil {
+		t.Fatalf("status: %v", err)
+	}
+	if _, err := p.Worktrees(ctx); err != nil {
+		t.Fatalf("worktrees: %v", err)
+	}
+	if _, err := p.Sync(ctx, "broken", SyncOptions{}); !errors.Is(err, ErrInvalidWorkspace) {
+		t.Fatalf("sync broken: %v", err)
+	}
+	results, err := p.RelinkAll(ctx)
+	if !errors.Is(err, ErrInvalidWorkspace) || len(results) != 1 {
+		t.Fatalf("relink all: %d results, %v", len(results), err)
+	}
+	// A change that introduces a new problem is still refused.
+	if _, err := p.SetBranch(ctx, "ok", "ui", "develop", ChangeOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.CreateWorkspace(ctx, WorkspaceSpec{Name: "clash", Repos: map[string]string{"core": "Feature/PAY-1"}}, ChangeOptions{}); !errors.Is(err, ErrBranchCaseClash) {
+		t.Fatalf("new case clash: %v", err)
+	}
+}

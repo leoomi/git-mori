@@ -215,24 +215,56 @@ func (m *model) resolve(name string) (*Resolved, error) {
 	return res, nil
 }
 
-// resolveAll resolves every workspace and checks that no repo uses two
-// branches whose folder names differ only in case.
-func (m *model) resolveAll() ([]*Resolved, error) {
+// problems resolves every workspace it can. Workspaces that can't be
+// resolved, and pairs of branches that differ only in case, are returned
+// as problems keyed by workspace name (or "case:<repo>:<a>:<b>").
+func (m *model) problems() ([]*Resolved, map[string]error) {
 	var out []*Resolved
+	probs := map[string]error{}
 	for _, name := range sortedKeys(m.workspaces) {
 		r, err := m.resolve(name)
 		if err != nil {
-			return nil, err
+			probs[name] = err
+			continue
 		}
 		out = append(out, r)
 	}
-	if err := checkCaseClashes(out); err != nil {
+	for k, err := range caseClashes(out) {
+		probs[k] = err
+	}
+	return out, probs
+}
+
+// resolveAll is the strict form of problems: any problem is an error.
+func (m *model) resolveAll() ([]*Resolved, error) {
+	out, probs := m.problems()
+	if err := joinProblems(probs); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func checkCaseClashes(all []*Resolved) error {
+// newProblems returns the problems in after that weren't in before, so a
+// change is only refused for problems it introduces.
+func newProblems(before, after map[string]error) error {
+	fresh := map[string]error{}
+	for k, err := range after {
+		if _, ok := before[k]; !ok {
+			fresh[k] = err
+		}
+	}
+	return joinProblems(fresh)
+}
+
+func joinProblems(probs map[string]error) error {
+	var errs []error
+	for _, k := range sortedKeys(probs) {
+		errs = append(errs, probs[k])
+	}
+	return errors.Join(errs...)
+}
+
+func caseClashes(all []*Resolved) map[string]error {
 	byRepo := map[string]map[string]bool{} // repo -> set of branches
 	for _, r := range all {
 		for _, rr := range r.Repos {
@@ -242,17 +274,19 @@ func checkCaseClashes(all []*Resolved) error {
 			byRepo[rr.Repo][rr.Branch] = true
 		}
 	}
+	out := map[string]error{}
 	for _, repo := range sortedKeys(byRepo) {
 		branches := sortedKeys(byRepo[repo])
 		for i := range branches {
 			for j := i + 1; j < len(branches); j++ {
 				if names.CaseClash(branches[i], branches[j]) {
-					return fmt.Errorf("repo %q: %q and %q: %w", repo, branches[i], branches[j], ErrBranchCaseClash)
+					out["case:"+repo+":"+branches[i]+":"+branches[j]] =
+						fmt.Errorf("repo %q: %q and %q: %w", repo, branches[i], branches[j], ErrBranchCaseClash)
 				}
 			}
 		}
 	}
-	return nil
+	return out
 }
 
 // Resolve applies inheritance to one workspace.
@@ -264,13 +298,17 @@ func (p *Project) Resolve(name string) (*Resolved, error) {
 	return m.resolve(name)
 }
 
-// ResolveAll applies inheritance to every workspace.
+// ResolveAll applies inheritance to every workspace. It returns every
+// workspace that resolves, plus an error joining all problems (workspaces
+// that can't be resolved, branch case clashes), so one broken workspace
+// doesn't hide the others.
 func (p *Project) ResolveAll() ([]*Resolved, error) {
 	m, err := p.model()
 	if err != nil {
 		return nil, err
 	}
-	return m.resolveAll()
+	out, probs := m.problems()
+	return out, joinProblems(probs)
 }
 
 func sortedKeys[V any](m map[string]V) []string {

@@ -203,8 +203,8 @@ func (p *Project) Sync(ctx context.Context, name string, o SyncOptions) (SyncRes
 	if err != nil {
 		return SyncResult{}, err
 	}
-	all, err := m.resolveAll()
-	if err != nil {
+	all, probs := m.problems()
+	if err, ok := probs[name]; ok {
 		return SyncResult{}, err
 	}
 	var r *Resolved
@@ -277,7 +277,7 @@ type WorktreeInfo struct {
 // that use it.
 func (p *Project) Worktrees(ctx context.Context) ([]WorktreeInfo, error) {
 	all, err := p.ResolveAll()
-	if err != nil {
+	if all == nil && err != nil {
 		return nil, err
 	}
 	type key struct{ repo, branch string }

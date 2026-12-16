@@ -320,7 +320,7 @@ Library rules:
 6. [x] `init`, `repo add/ls/rm`, `runtime add/ls/rm`
 7. [x] Worktree store: ensure with branch resolution, list, reference counting
 8. [x] `new`, `use`, `set`/`unset`, `exclude`/`include`, `runtime set`
-9. [ ] `status`, `ls`, `worktrees`
+9. [x] `status`, `ls`, `worktrees`
 10. [ ] `rm`, `prune` with safety checks
 11. [ ] `doctor`, `exec`, `fetch`
 12. [ ] Shell completions (incl. PowerShell), README

@@ -295,15 +295,18 @@ func (p *Project) Relink(ctx context.Context, name string) (ApplyResult, error) 
 	return p.Apply(ctx, plan)
 }
 
-// RelinkAll relinks every workspace. It stops at the first workspace that
-// can't be resolved; link failures are collected and returned together.
+// RelinkAll relinks every workspace that resolves. Problems (workspaces
+// that can't be resolved, link failures) are collected and returned together.
 func (p *Project) RelinkAll(ctx context.Context) ([]ApplyResult, error) {
 	all, err := p.ResolveAll()
-	if err != nil {
+	if all == nil && err != nil {
 		return nil, err
 	}
 	var out []ApplyResult
 	var errs []error
+	if err != nil {
+		errs = append(errs, err)
+	}
 	for _, r := range all {
 		res, err := p.Apply(ctx, planLinks(p.root, r))
 		out = append(out, res)

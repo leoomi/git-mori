@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 	"text/tabwriter"
 
@@ -146,13 +147,18 @@ func (a *app) newRuntimeCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			exists, err := p.AddRuntime(args[0], args[1])
+			// Relative paths are taken from where the command runs, like any CLI argument.
+			path, err := filepath.Abs(args[1])
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Added runtime %s -> %s\n", args[0], args[1])
+			exists, err := p.AddRuntime(args[0], path)
+			if err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "Added runtime %s -> %s\n", args[0], path)
 			if !exists {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s does not exist (yet)\n", args[1])
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s does not exist (yet)\n", path)
 			}
 			return nil
 		},

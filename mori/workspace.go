@@ -72,9 +72,10 @@ func (p *Project) CreateWorkspace(ctx context.Context, spec WorkspaceSpec, o Cha
 		return SyncResult{}, fmt.Errorf("folder ws/%s already exists: %w", spec.Name, ErrExists)
 	}
 	w := Workspace{Name: spec.Name, Parent: spec.Parent, Runtime: spec.Runtime, Exclude: spec.Exclude, Repos: spec.Repos}
+	_, before := m.problems()
 	m.workspaces[w.Name] = w
-	if _, err := m.resolveAll(); err != nil {
-		return SyncResult{}, err
+	if _, after := m.problems(); newProblems(before, after) != nil {
+		return SyncResult{}, newProblems(before, after)
 	}
 	if err := os.MkdirAll(filepath.Dir(p.manifestPath(w.Name)), 0o755); err != nil {
 		return SyncResult{}, err
@@ -108,18 +109,15 @@ func (p *Project) change(ctx context.Context, name string, o ChangeOptions, edit
 	if !ok {
 		return ChangeResult{}, fmt.Errorf("workspace %q: %w", name, ErrNotFound)
 	}
-	before, err := m.resolveAll()
-	if err != nil {
-		return ChangeResult{}, err
-	}
+	before, beforeProbs := m.problems()
 	w.Repos = cloneMap(w.Repos)
 	w.Exclude = slices.Clone(w.Exclude)
 	if err := edit(m, &w); err != nil {
 		return ChangeResult{}, err
 	}
 	m.workspaces[name] = w
-	after, err := m.resolveAll()
-	if err != nil {
+	after, afterProbs := m.problems()
+	if err := newProblems(beforeProbs, afterProbs); err != nil {
 		return ChangeResult{}, err
 	}
 	if err := config.SaveManifest(p.manifestPath(name), manifestOf(w)); err != nil {

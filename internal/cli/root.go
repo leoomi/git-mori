@@ -49,6 +49,9 @@ Run it as "git-mori" or, when it is on PATH, as "git mori".`,
 		a.newUnsetCommand(),
 		a.newExcludeCommand(),
 		a.newIncludeCommand(),
+		a.newStatusCommand(),
+		a.newLsCommand(),
+		a.newWorktreesCommand(),
 		a.newRelinkCommand(),
 	)
 	return root
